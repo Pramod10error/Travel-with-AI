@@ -414,8 +414,34 @@ const PlannerPage = () => {
                   </div>
                 </ResultSection>
 
-                {/* Retry */}
-                <div className="text-center pt-2">
+                {/* Save & Retry */}
+                <div className="flex justify-center gap-3 pt-2">
+                  <Button
+                    onClick={async () => {
+                      if (!user) {
+                        toast({ title: "Sign in required", description: "Please log in to save trips.", variant: "destructive" });
+                        navigate("/auth");
+                        return;
+                      }
+                      const { error } = await supabase.from("saved_trips").insert({
+                        user_id: user.id,
+                        destination,
+                        days: Number(days),
+                        budget,
+                        interests,
+                        travel_style: travelStyle,
+                        itinerary: result,
+                      });
+                      if (error) {
+                        toast({ title: "Save failed", description: error.message, variant: "destructive" });
+                      } else {
+                        toast({ title: "Trip saved! 📌", description: "View it in your Saved Trips." });
+                      }
+                    }}
+                    className="gradient-bg text-primary-foreground border-0 hover:opacity-90 rounded-xl"
+                  >
+                    <Save className="mr-2 h-4 w-4" /> Save Trip
+                  </Button>
                   <Button variant="outline" onClick={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-xl">
                     <RotateCcw className="mr-2 h-4 w-4" /> Generate Another
                   </Button>
