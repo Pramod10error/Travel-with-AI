@@ -1,11 +1,13 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, MapPin, Calendar, DollarSign, Sparkles, ArrowRight, Loader2, Hotel, Utensils, Landmark, Lightbulb, PiggyBank, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+import { Brain, MapPin, Calendar, DollarSign, Sparkles, ArrowRight, Loader2, Hotel, Utensils, Landmark, Lightbulb, PiggyBank, ChevronDown, ChevronUp, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
 const INTEREST_OPTIONS = ["Culture", "Beach", "Adventure", "Food", "Nature", "Nightlife", "Shopping", "History"];
 const TRAVEL_STYLES = ["Budget", "Mid-Range", "Luxury", "Backpacker"];
