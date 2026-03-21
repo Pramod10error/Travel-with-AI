@@ -62,6 +62,8 @@ interface ItineraryResult {
 }
 
 const PlannerPage = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [destination, setDestination] = useState("");
   const [days, setDays] = useState("");
