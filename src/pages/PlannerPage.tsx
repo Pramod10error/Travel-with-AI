@@ -1,11 +1,13 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { motion, AnimatePresence } from "framer-motion";
-import { Brain, MapPin, Calendar, DollarSign, Sparkles, ArrowRight, Loader2, Hotel, Utensils, Landmark, Lightbulb, PiggyBank, ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
+import { Brain, MapPin, Calendar, DollarSign, Sparkles, ArrowRight, Loader2, Hotel, Utensils, Landmark, Lightbulb, PiggyBank, ChevronDown, ChevronUp, RotateCcw, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { useToast } from "@/hooks/use-toast";
+import { useNavigate } from "react-router-dom";
 
 const INTEREST_OPTIONS = ["Culture", "Beach", "Adventure", "Food", "Nature", "Nightlife", "Shopping", "History"];
 const TRAVEL_STYLES = ["Budget", "Mid-Range", "Luxury", "Backpacker"];
@@ -60,6 +62,8 @@ interface ItineraryResult {
 }
 
 const PlannerPage = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const { toast } = useToast();
   const [destination, setDestination] = useState("");
   const [days, setDays] = useState("");
@@ -410,8 +414,34 @@ const PlannerPage = () => {
                   </div>
                 </ResultSection>
 
-                {/* Retry */}
-                <div className="text-center pt-2">
+                {/* Save & Retry */}
+                <div className="flex justify-center gap-3 pt-2">
+                  <Button
+                    onClick={async () => {
+                      if (!user) {
+                        toast({ title: "Sign in required", description: "Please log in to save trips.", variant: "destructive" });
+                        navigate("/auth");
+                        return;
+                      }
+                      const { error } = await supabase.from("saved_trips").insert({
+                        user_id: user.id,
+                        destination,
+                        days: Number(days),
+                        budget,
+                        interests,
+                        travel_style: travelStyle,
+                        itinerary: result,
+                      });
+                      if (error) {
+                        toast({ title: "Save failed", description: error.message, variant: "destructive" });
+                      } else {
+                        toast({ title: "Trip saved! 📌", description: "View it in your Saved Trips." });
+                      }
+                    }}
+                    className="gradient-bg text-primary-foreground border-0 hover:opacity-90 rounded-xl"
+                  >
+                    <Save className="mr-2 h-4 w-4" /> Save Trip
+                  </Button>
                   <Button variant="outline" onClick={() => { setResult(null); window.scrollTo({ top: 0, behavior: "smooth" }); }} className="rounded-xl">
                     <RotateCcw className="mr-2 h-4 w-4" /> Generate Another
                   </Button>

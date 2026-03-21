@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, Plane } from "lucide-react";
+import { Menu, X, Plane, LogOut, Bookmark, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
 
 const navLinks = [
   { label: "Home", href: "/" },
@@ -16,6 +17,8 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -24,6 +27,11 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => setMobileOpen(false), [location]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    navigate("/");
+  };
 
   return (
     <motion.header
@@ -35,7 +43,6 @@ const Navbar = () => {
       }`}
     >
       <nav className="container mx-auto flex items-center justify-between h-16 md:h-18 section-padding">
-        {/* Logo */}
         <Link to="/" className="flex items-center gap-2 group">
           <div className="gradient-bg rounded-xl p-1.5 transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
             <Plane className="h-5 w-5 text-primary-foreground" />
@@ -45,7 +52,6 @@ const Navbar = () => {
           </span>
         </Link>
 
-        {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-1">
           {navLinks.map((link) => (
             <Link
@@ -62,17 +68,42 @@ const Navbar = () => {
           ))}
         </div>
 
-        {/* Desktop CTA */}
         <div className="hidden md:flex items-center gap-2">
-          <Button variant="ghost" size="sm" className="text-muted-foreground">
-            Log in
-          </Button>
-          <Button size="sm" className="gradient-bg text-primary-foreground border-0 hover:opacity-90 active:scale-95 transition-all">
-            Sign up
-          </Button>
+          {user ? (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate("/saved-trips")}
+                className="text-muted-foreground"
+              >
+                <Bookmark className="h-4 w-4 mr-1" /> Saved
+              </Button>
+              <div className="flex items-center gap-2 pl-2 border-l border-border">
+                <div className="h-8 w-8 rounded-full gradient-bg flex items-center justify-center text-primary-foreground text-xs font-bold">
+                  {user.email?.[0]?.toUpperCase() || "U"}
+                </div>
+                <Button variant="ghost" size="sm" onClick={handleSignOut} className="text-muted-foreground">
+                  <LogOut className="h-4 w-4" />
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <Button variant="ghost" size="sm" onClick={() => navigate("/auth")} className="text-muted-foreground">
+                Log in
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => navigate("/auth")}
+                className="gradient-bg text-primary-foreground border-0 hover:opacity-90 active:scale-95 transition-all"
+              >
+                Sign up
+              </Button>
+            </>
+          )}
         </div>
 
-        {/* Mobile toggle */}
         <button
           onClick={() => setMobileOpen(!mobileOpen)}
           className="md:hidden p-2 rounded-lg hover:bg-muted transition-colors active:scale-95"
@@ -82,7 +113,6 @@ const Navbar = () => {
         </button>
       </nav>
 
-      {/* Mobile menu */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
@@ -106,9 +136,33 @@ const Navbar = () => {
                   {link.label}
                 </Link>
               ))}
+              {user && (
+                <Link
+                  to="/saved-trips"
+                  className="px-4 py-3 rounded-xl text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-muted"
+                >
+                  📌 Saved Trips
+                </Link>
+              )}
               <div className="flex gap-2 mt-3 pt-3 border-t border-border">
-                <Button variant="outline" size="sm" className="flex-1">Log in</Button>
-                <Button size="sm" className="flex-1 gradient-bg text-primary-foreground border-0">Sign up</Button>
+                {user ? (
+                  <Button variant="outline" size="sm" className="flex-1" onClick={handleSignOut}>
+                    Sign out
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="outline" size="sm" className="flex-1" onClick={() => navigate("/auth")}>
+                      Log in
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="flex-1 gradient-bg text-primary-foreground border-0"
+                      onClick={() => navigate("/auth")}
+                    >
+                      Sign up
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </motion.div>
