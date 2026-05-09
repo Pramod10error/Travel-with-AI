@@ -9,13 +9,13 @@ const footerLinks = {
   ],
   Company: [
     { label: "About", href: "/about" },
-    { label: "Careers", href: "#" },
-    { label: "Blog", href: "#" },
+    { label: "Careers", href: "/careers" },
+    { label: "Blog", href: "/blog" },
   ],
   Support: [
-    { label: "Help Center", href: "#" },
-    { label: "Safety", href: "#" },
-    { label: "Contact", href: "#" },
+    { label: "Help Center", href: "/help" },
+    { label: "Safety", href: "/safety" },
+    { label: "Contact", href: "/contact" },
   ],
 };
 
@@ -57,9 +57,8 @@ const Footer = () => (
       <div className="border-t border-border pt-6 flex flex-col sm:flex-row justify-between items-center gap-3">
         <p className="text-xs text-muted-foreground">© 2026 TripSync AI. All rights reserved.</p>
         <div className="flex gap-4">
-          {["Privacy", "Terms"].map((t) => (
-            <a key={t} href="#" className="text-xs text-muted-foreground hover:text-foreground transition-colors">{t}</a>
-          ))}
+          <Link to="/safety" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Privacy</Link>
+          <Link to="/help" className="text-xs text-muted-foreground hover:text-foreground transition-colors">Terms</Link>
         </div>
       </div>
     </div>

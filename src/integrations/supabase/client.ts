@@ -1,6 +1,23 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient } from "@supabase/supabase-js";
+import type { Database } from "./types";
 
-const SUPABASE_URL = "https://ydiqgxyjzdrcsegjcckc.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InlkaXFneHlqemRyY3NlZ2pjY2tjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNzAyOTcsImV4cCI6MjA4OTY0NjI5N30.RH4nRjGoezSfyajHuBhZRQeVHbISSqZvHouU9ImUaWQ";
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string;
 
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+  throw new Error(
+    "Missing Supabase configuration. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env.",
+  );
+}
+
+/**
+ * Typed Supabase client — all table queries are validated against the
+ * Database type defined in src/integrations/supabase/types.ts.
+ */
+export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: {
+    persistSession: true,
+    autoRefreshToken: true,
+    detectSessionInUrl: true,
+  },
+});

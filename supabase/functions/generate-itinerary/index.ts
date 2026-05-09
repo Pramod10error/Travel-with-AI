@@ -1,5 +1,5 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
-import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { serve } from "https://deno.land/std/http/server.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -18,7 +18,8 @@ serve(async (req) => {
       throw new Error("GEMINI_API_KEY is not set");
     }
 
-    const { destination, days, budget, interests, travelStyle } = await req.json();
+    const { destination, days, budget, interests, travelStyle } =
+      await req.json();
 
     const prompt = `You are a professional travel planner. Generate a detailed travel itinerary as valid JSON (no markdown, no code blocks, just raw JSON).
 
@@ -50,7 +51,7 @@ Return EXACTLY this JSON structure:
   ]
 }
 
-Provide ${days} days in the itinerary, 6 hotels (2 per category), 6 restaurants, 8 places, and 4 tips. Use realistic local names and prices in INR (₹) or local currency. Return ONLY the JSON object.`;
+Provide ${days} days in the itinerary, 6 hotels (2 per category), 6 restaurants, 8 places, and 4 tips. Use realistic local names and prices in INR (₹) only. Return ONLY the JSON object.`;
 
     const response = await fetch(
       `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`,
@@ -65,7 +66,7 @@ Provide ${days} days in the itinerary, 6 hotels (2 per category), 6 restaurants,
             maxOutputTokens: 8192,
           },
         }),
-      }
+      },
     );
 
     const data = await response.json();
@@ -80,18 +81,33 @@ Provide ${days} days in the itinerary, 6 hotels (2 per category), 6 restaurants,
       throw new Error("No response from Gemini");
     }
 
-    // Strip markdown code blocks if present
-    const cleanJson = text.replace(/```json\n?/g, "").replace(/```\n?/g, "").trim();
+    // Strip markdown/code fences and extract the JSON object if any extra text is included.
+    const stripped = text
+      .replace(/```json[\s\S]*?```/g, "")
+      .replace(/```/g, "")
+      .trim();
+    const jsonMatch = stripped.match(/\{[\s\S]*\}$/);
+    const cleanJson = jsonMatch ? jsonMatch[0] : stripped;
     const itinerary = JSON.parse(cleanJson);
 
     return new Response(JSON.stringify(itinerary), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
-    console.error("Error:", error.message);
-    return new Response(
-      JSON.stringify({ error: error.message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    const errorMessage =
+      error instanceof Error ? error.message : "Unknown error occurred";
+    console.error("Error:", errorMessage);
+
+    // Return detailed error for debugging
+    const errorResponse = {
+      error: errorMessage,
+      timestamp: new Date().toISOString(),
+      type: "itinerary_generation_failed",
+    };
+
+    return new Response(JSON.stringify(errorResponse), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
   }
 });
